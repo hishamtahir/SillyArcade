@@ -24,7 +24,7 @@ android {
     buildFeatures { compose = true }
     composeOptions { kotlinCompilerExtensionVersion = "1.5.14" }
     packagingOptions { resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" } }
-    aaptOptions { cruncherEnabled = false }
+    
 }
 dependencies {
     val composeBom = platform("androidx.compose:compose-bom:2024.06.00")
