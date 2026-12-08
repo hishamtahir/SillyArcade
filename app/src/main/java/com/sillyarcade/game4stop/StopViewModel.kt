@@ -12,6 +12,7 @@ import com.sillyarcade.core.haptics.HapticPattern
 import com.sillyarcade.core.haptics.HapticsManager
 import com.sillyarcade.core.persistence.GameStatsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
@@ -55,9 +56,7 @@ class StopViewModel @Inject constructor(
     private val hapticsManager: HapticsManager
 ) : BaseViewModel(), com.sillyarcade.core.architecture.GameViewModel<StopState> {
 
-    override val state = MutableStateFlow(StopState()).stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(), StopState()
-    )
+    override val state = MutableStateFlow(StopState())
 
     private var gameLoopJob: kotlinx.coroutines.Job? = null
     private val random = java.util.Random()
@@ -142,8 +141,8 @@ class StopViewModel @Inject constructor(
         val targetValue = 0.3f + random.nextFloat() * 0.4f // 0.3 to 0.7
 
         // Hidden zone appears in later rounds
-        val hiddenZoneStart: Float
-        val hiddenZoneEnd: Float
+        var hiddenZoneStart: Float
+        var hiddenZoneEnd: Float
         val isHidden: Boolean
 
         if (round >= 3) {
@@ -272,7 +271,7 @@ class StopViewModel @Inject constructor(
         // Bonus for hidden zone rounds
         val hiddenBonus = if (state.value.isHidden) 200 else 0
 
-        return (baseScore + hiddenScore) to rating
+        return (baseScore + hiddenBonus) to rating
     }
 
     private fun endGame(roundScores: List<Int>, roundRatings: List<Rating>) {

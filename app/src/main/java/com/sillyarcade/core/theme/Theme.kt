@@ -1,10 +1,18 @@
 package com.sillyarcade.core.theme
 
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 
 object ArcadeColors {
     val Primary = Color(0xFF6200EE)
@@ -56,7 +64,6 @@ val DarkColorScheme = darkColorScheme(
     onError = ArcadeColors.OnError,
     outline = Color(0xFF7F7F7F),
     outlineVariant = Color(0xFF4A4A4A),
-    shadow = Color(0xFF000000),
     scrim = Color(0xFF000000),
     inverseSurface = Color(0xFFE6E6E6),
     inverseOnSurface = Color(0xFF1A1A1A),
@@ -81,7 +88,6 @@ val LightColorScheme = lightColorScheme(
     onError = ArcadeColors.OnError,
     outline = Color(0xFF79747E),
     outlineVariant = Color(0xFFCAC4D0),
-    shadow = Color(0xFF000000),
     scrim = Color(0xFF000000),
     inverseSurface = Color(0xFF313033),
     inverseOnSurface = Color(0xFFF4EFF4),
@@ -97,118 +103,126 @@ fun SillyArcadeTheme(
     MaterialTheme(
         colorScheme = colorScheme,
         typography = ArcadeTypography,
-        shapes = ArcadeShapes,
+        shapes = MaterialShapes,
         content = content
     )
 }
 
-object ArcadeTypography {
-    val displayLarge = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+val ArcadeTypography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.ExtraBold,
         fontSize = 56.sp,
-        letterSpacing = -1.5.sp,
+        letterSpacing = (-1.5).sp,
         lineHeight = 64.sp
-    )
-    val displayMedium = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.ExtraBold,
+    ),
+    displayMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.ExtraBold,
         fontSize = 44.sp,
         letterSpacing = 0.sp,
         lineHeight = 52.sp
-    )
-    val displaySmall = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+    ),
+    displaySmall = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
         fontSize = 36.sp,
         letterSpacing = 0.sp,
         lineHeight = 44.sp
-    )
-    val headlineLarge = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+    ),
+    headlineLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Bold,
         fontSize = 32.sp,
         letterSpacing = 0.sp,
         lineHeight = 40.sp
-    )
-    val headlineMedium = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+    ),
+    headlineMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 28.sp,
         letterSpacing = 0.sp,
         lineHeight = 36.sp
-    )
-    val headlineSmall = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+    ),
+    headlineSmall = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 24.sp,
         letterSpacing = 0.sp,
         lineHeight = 32.sp
-    )
-    val titleLarge = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+    ),
+    titleLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 22.sp,
         letterSpacing = 0.sp,
         lineHeight = 28.sp
-    )
-    val titleMedium = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+    ),
+    titleMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 16.sp,
         letterSpacing = 0.15.sp,
         lineHeight = 24.sp
-    )
-    val titleSmall = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+    ),
+    titleSmall = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 14.sp,
         letterSpacing = 0.1.sp,
         lineHeight = 20.sp
-    )
-    val bodyLarge = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
         fontSize = 16.sp,
         letterSpacing = 0.5.sp,
         lineHeight = 24.sp
-    )
-    val bodyMedium = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Normal,
+    ),
+    bodyMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Normal,
         fontSize = 14.sp,
         letterSpacing = 0.25.sp,
         lineHeight = 20.sp
-    )
-    val labelLarge = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+    ),
+    labelLarge = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.SemiBold,
         fontSize = 14.sp,
         letterSpacing = 0.1.sp,
         lineHeight = 20.sp
-    )
-    val labelMedium = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+    ),
+    labelMedium = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 12.sp,
         letterSpacing = 0.5.sp,
         lineHeight = 16.sp
-    )
-    val labelSmall = androidx.compose.material3.TextStyle(
-        fontFamily = androidx.compose.ui.text.font.FontFamily.Default,
-        fontWeight = androidx.compose.ui.text.font.FontWeight.Medium,
+    ),
+    labelSmall = TextStyle(
+        fontFamily = FontFamily.Default,
+        fontWeight = FontWeight.Medium,
         fontSize = 11.sp,
         letterSpacing = 0.5.sp,
         lineHeight = 16.sp
     )
-}
+)
 
 object ArcadeShapes {
-    val extraSmall = androidx.compose.foundation.shape.RoundedCornerShape(4.dp)
-    val small = androidx.compose.foundation.shape.RoundedCornerShape(8.dp)
-    val medium = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
-    val large = androidx.compose.foundation.shape.RoundedCornerShape(24.dp)
-    val extraLarge = androidx.compose.foundation.shape.RoundedCornerShape(32.dp)
-    val full = androidx.compose.foundation.shape.RoundedCornerShape(9999.dp)
-    val pill = androidx.compose.foundation.shape.RoundedCornerShape(50.dp)
+    val extraSmall = RoundedCornerShape(4.dp)
+    val small = RoundedCornerShape(8.dp)
+    val medium = RoundedCornerShape(16.dp)
+    val large = RoundedCornerShape(24.dp)
+    val extraLarge = RoundedCornerShape(32.dp)
+    val full = RoundedCornerShape(9999.dp)
+    val pill = RoundedCornerShape(50.dp)
 }
+
+private val MaterialShapes = Shapes(
+    extraSmall = ArcadeShapes.extraSmall,
+    small = ArcadeShapes.small,
+    medium = ArcadeShapes.medium,
+    large = ArcadeShapes.large,
+    extraLarge = ArcadeShapes.extraLarge
+)

@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.asExecutor
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -110,7 +111,7 @@ class SoundManager(private val context: Context) {
                 WaveType.TRIANGLE -> sample = 2.0 * Math.abs(2.0 * (t * frequency % 1.0) - 1.0) - 1.0
             }
             sample *= envelope * envelope * volume
-            buffer.putShort((sample * 32767).toShort())
+            buffer.putShort((sample * 32767).toInt().toShort())
         }
         return buffer.array()
     }
@@ -126,7 +127,7 @@ class SoundManager(private val context: Context) {
                 sample += Math.sin(2 * Math.PI * freq * t) / frequencies.size
             }
             sample *= envelope * envelope * volume
-            buffer.putShort((sample * 32767).toShort())
+            buffer.putShort((sample * 32767).toInt().toShort())
         }
         return buffer.array()
     }
@@ -149,7 +150,7 @@ class SoundManager(private val context: Context) {
             val envelope = (1.0 - t / (durationMs / 1000.0)).coerceIn(0.0, 1.0)
             val freq = 400.0 + 200.0 * Math.sin(2 * Math.PI * 8 * t)
             val sample = Math.sin(2 * Math.PI * freq * t) * envelope * volume * 0.5
-            buffer.putShort((sample * 32767).toShort())
+            buffer.putShort((sample * 32767).toInt().toShort())
         }
         return buffer.array()
     }
@@ -165,7 +166,7 @@ class SoundManager(private val context: Context) {
             val noise = (random.nextDouble() * 2 - 1) * envelope
             val tone = Math.sin(2 * Math.PI * 150 * t) * envelope * 0.3
             val sample = (noise + tone) * volume
-            buffer.putShort((sample * 32767).toShort())
+            buffer.putShort((sample * 32767).toInt().toShort())
         }
         return buffer.array()
     }
@@ -180,7 +181,7 @@ class SoundManager(private val context: Context) {
             val freq = 2000.0 * (1.0 - progress) + 200.0 * progress
             val envelope = Math.sin(Math.PI * progress)
             val sample = Math.sin(2 * Math.PI * freq * t) * envelope * volume * 0.3
-            buffer.putShort((sample * 32767).toShort())
+            buffer.putShort((sample * 32767).toInt().toShort())
         }
         return buffer.array()
     }
@@ -198,7 +199,7 @@ class SoundManager(private val context: Context) {
                 sample += Math.sin(2 * Math.PI * freq * t) * envelope / frequencies.size
             }
             sample *= volume * 0.4
-            buffer.putShort((sample * 32767).toShort())
+            buffer.putShort((sample * 32767).toInt().toShort())
         }
         return buffer.array()
     }

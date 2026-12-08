@@ -1,25 +1,12 @@
 package com.sillyarcade.core.architecture
 
 import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableStateFlow
 
-abstract class BaseViewModel : ViewModel() {
-    protected val viewModelJob = SupervisorJob()
-    protected val viewModelScope: CoroutineScope
-        get() = super.viewModelScope + viewModelJob
+abstract class BaseViewModel : ViewModel()
 
-    override fun onCleared() {
-        viewModelJob.cancel()
-        super.onCleared()
-    }
-}
-
-interface GameViewModel<T : GameState> : BaseViewModel {
-    val state: androidx.lifecycle.MutableStateFlow<T>
+interface GameViewModel<T : GameState> {
+    val state: MutableStateFlow<T>
     fun onEvent(event: GameEvent)
     fun restart()
 }
@@ -35,7 +22,7 @@ sealed interface GameEvent {
     data class PhysicsStep(val dt: Float) : GameEvent
 }
 
-sealed interface GameState {
+interface GameState {
     data class Idle(val highScore: Int, val playCount: Int) : GameState
     data class Countdown(val secondsRemaining: Int, val highScore: Int) : GameState
     data class Playing(val score: Int, val timeRemainingMs: Long, val extra: Any?) : GameState

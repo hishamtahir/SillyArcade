@@ -12,6 +12,7 @@ import com.sillyarcade.core.haptics.HapticPattern
 import com.sillyarcade.core.haptics.HapticsManager
 import com.sillyarcade.core.persistence.GameStatsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
@@ -79,9 +80,7 @@ class FakeoutViewModel @Inject constructor(
     private val hapticsManager: HapticsManager
 ) : BaseViewModel(), com.sillyarcade.core.architecture.GameViewModel<FakeoutState> {
 
-    override val state = MutableStateFlow(FakeoutState()).stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(), FakeoutState()
-    )
+    override val state = MutableStateFlow(FakeoutState())
 
     private var gameLoopJob: kotlinx.coroutines.Job? = null
     private val random = java.util.Random()
@@ -192,7 +191,7 @@ class FakeoutViewModel @Inject constructor(
         val currentState = state.value
         val difficulty = 1f - currentState.timeRemainingMs / 30000f
         val baseInterval = (800f - difficulty * 400f).toLong()
-        val interval = baseInterval + random.nextLong(-100, 100)
+        val interval = baseInterval + (random.nextDouble() * 200 - 100).toLong()
 
         val isFakeout = random.nextFloat() < (0.15 + difficulty * 0.25)
         val cueType = when {
@@ -205,10 +204,10 @@ class FakeoutViewModel @Inject constructor(
 
         val direction = Direction.values()[random.nextInt(Direction.values().size)]
         val color = when (random.nextInt(4)) {
-            0 -> 0xFF00F5FF
-            1 -> 0xFF00E676
-            2 -> 0xFFFFEB3B
-            else -> 0xFFFF1744
+            0 -> 0xFF00F5FF.toInt()
+            1 -> 0xFF00E676.toInt()
+            2 -> 0xFFFFEB3B.toInt()
+            else -> 0xFFFF1744.toInt()
         }
 
         val displayTime = (1000 - difficulty * 300).toLong().coerceIn(300, 800)
@@ -254,10 +253,10 @@ class FakeoutViewModel @Inject constructor(
         val cueType = CueType.values()[random.nextInt(CueType.values().size)]
         val direction = Direction.values()[random.nextInt(Direction.values().size)]
         val color = when (random.nextInt(4)) {
-            0 -> 0xFF00F5FF
-            1 -> 0xFF00E676
-            2 -> 0xFFFFEB3B
-            else -> 0xFFFF1744
+            0 -> 0xFF00F5FF.toInt()
+            1 -> 0xFF00E676.toInt()
+            2 -> 0xFFFFEB3B.toInt()
+            else -> 0xFFFF1744.toInt()
         }
 
         return FakeoutCue(
@@ -537,6 +536,7 @@ class FakeoutViewModel @Inject constructor(
                     else -> action
                 }
             }
+            Rule.NORMAL -> action
         }
 
         return action

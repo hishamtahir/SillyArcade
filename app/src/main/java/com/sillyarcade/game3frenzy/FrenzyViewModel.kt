@@ -11,7 +11,10 @@ import com.sillyarcade.core.audio.SoundManager
 import com.sillyarcade.core.haptics.HapticPattern
 import com.sillyarcade.core.haptics.HapticsManager
 import com.sillyarcade.core.persistence.GameStatsRepository
+import com.sillyarcade.core.theme.ArcadeColors
+import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
@@ -79,14 +82,12 @@ class FrenzyViewModel @Inject constructor(
     private val hapticsManager: HapticsManager
 ) : BaseViewModel(), com.sillyarcade.core.architecture.GameViewModel<FrenzyState> {
 
-    override val state = MutableStateFlow(FrenzyState()).stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(), FrenzyState()
-    )
+    override val state = MutableStateFlow(FrenzyState())
 
     private var gameLoopJob: kotlinx.coroutines.Job? = null
     private val random = java.util.Random()
     private var targetIdCounter = 0
-    private val TARGET_COLORS = listOf(0xFF00F5FF, 0xFF00E676, 0xFFFFEB3B, 0xFFFF9F00, 0xFFBC13FE)
+    private val TARGET_COLORS = listOf(0xFF00F5FF.toInt(), 0xFF00E676.toInt(), 0xFFFFEB3B.toInt(), 0xFFFF9F00.toInt(), 0xFFBC13FE.toInt())
 
     init {
         loadStats()
@@ -233,7 +234,7 @@ class FrenzyViewModel @Inject constructor(
     private fun maybeSpawnTarget() {
         val currentState = state.value
         val targetCount = currentState.targets.size
-        val maxTargets = 8 + (20000 - currentState.timeRemainingMs) / 2500
+        val maxTargets = (8 + (20000 - currentState.timeRemainingMs) / 2500).toInt()
         val spawnChance = 0.02 + (1f - currentState.timeRemainingMs / 20000f) * 0.05
 
         if (targetCount < maxTargets && random.nextFloat() < spawnChance) {
@@ -260,14 +261,14 @@ class FrenzyViewModel @Inject constructor(
             }
             rand < 0.7 -> { // Bonus
                 targetType = TargetType.BONUS
-                color = 0xFF00E676
+                color = 0xFF00E676.toInt()
                 radius = 30f + random.nextFloat() * 20f
                 maxLife = (2000 + random.nextInt(1500)).toLong()
                 speed = 200f + random.nextFloat() * 250f
             }
             rand < 0.8 -> { // Penalty (decoy)
                 targetType = TargetType.PENALTY
-                color = 0xFFFF1744
+                color = 0xFFFF1744.toInt()
                 radius = 40f + random.nextFloat() * 20f
                 maxLife = (4000 + random.nextInt(2000)).toLong()
                 speed = 100f + random.nextFloat() * 150f
@@ -281,7 +282,7 @@ class FrenzyViewModel @Inject constructor(
             }
             else -> { // Split
                 targetType = TargetType.SPLIT
-                color = 0xFFBC13FE
+                color = 0xFFBC13FE.toInt()
                 radius = 45f + random.nextFloat() * 20f
                 maxLife = (3500 + random.nextInt(1500)).toLong()
                 speed = 180f + random.nextFloat() * 220f
@@ -291,7 +292,7 @@ class FrenzyViewModel @Inject constructor(
         val margin = radius + 20f
         val x = margin + random.nextFloat() * (screenWidth - 2 * margin)
         val y = margin + random.nextFloat() * (screenHeight - 2 * margin)
-        val angle = random.nextFloat() * 2 * PI
+        val angle = random.nextFloat() * 2f * PI.toFloat()
         val vx = cos(angle) * speed
         val vy = sin(angle) * speed
 
@@ -377,7 +378,7 @@ class FrenzyViewModel @Inject constructor(
 
                         // Spawn two smaller targets
                         for (j in 0..1) {
-                            val angle = random.nextFloat() * 2 * PI
+                            val angle = random.nextFloat() * 2f * PI.toFloat()
                             val speed = 200f + random.nextFloat() * 150f
                             newTargets.add(FrenzyTarget(
                                 id = targetIdCounter++,
@@ -386,7 +387,7 @@ class FrenzyViewModel @Inject constructor(
                                 radius = target.radius * 0.6f,
                                 vx = cos(angle) * speed,
                                 vy = sin(angle) * speed,
-                                color = 0xFFBC13FE,
+                                color = 0xFFBC13FE.toInt(),
                                 targetType = TargetType.NORMAL,
                                 spawnTime = System.currentTimeMillis(),
                                 maxLife = 2000L

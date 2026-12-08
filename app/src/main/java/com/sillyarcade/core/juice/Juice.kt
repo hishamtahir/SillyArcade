@@ -1,11 +1,14 @@
 package com.sillyarcade.core.juice
 
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.keyframes
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.gestures.TapGestureDetector
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,10 +19,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.onDrawBehind
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.translate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -35,8 +39,10 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.sillyarcade.core.theme.ArcadeColors
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -44,16 +50,16 @@ import kotlinx.coroutines.delay
 import java.util.Random
 
 object JuiceAnimations {
-    val FastSpring = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessHigh)
-    val MediumSpring = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
-    val SlowSpring = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
-    val Snappy = spring(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessHigh)
-    val Wobble = spring(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessVeryLow)
-    val CountdownPop = spring(dampingRatio = 0.6f, stiffness = 2000f)
-    val SquashStretch = spring(dampingRatio = 0.5f, stiffness = 1500f)
-    val ScreenShake = spring(dampingRatio = 0.8f, stiffness = 500f)
-    val ParticleBurst = spring(dampingRatio = 1f, stiffness = 200f)
-    val CardHover = spring(dampingRatio = 0.7f, stiffness = 300f)
+    val FastSpring = spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessHigh)
+    val MediumSpring = spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMedium)
+    val SlowSpring = spring<Float>(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow)
+    val Snappy = spring<Float>(dampingRatio = Spring.DampingRatioHighBouncy, stiffness = Spring.StiffnessHigh)
+    val Wobble = spring<Float>(dampingRatio = Spring.DampingRatioLowBouncy, stiffness = Spring.StiffnessVeryLow)
+    val CountdownPop = spring<Float>(dampingRatio = 0.6f, stiffness = 2000f)
+    val SquashStretch = spring<Float>(dampingRatio = 0.5f, stiffness = 1500f)
+    val ScreenShake = spring<Float>(dampingRatio = 0.8f, stiffness = 500f)
+    val ParticleBurst = spring<Float>(dampingRatio = 1f, stiffness = 200f)
+    val CardHover = spring<Float>(dampingRatio = 0.7f, stiffness = 300f)
 }
 
 @Composable
@@ -61,10 +67,10 @@ fun rememberSpring(
     target: Float,
     spec: AnimationSpec<Float> = JuiceAnimations.MediumSpring,
     label: String = ""
-): androidx.compose.animation.core.Animatable<Float, androidx.compose.animation.core.FloatAnimationVector> {
-    val animatable = remember { androidx.compose.animation.core.Animatable(target, androidx.compose.animation.core.FloatVectorConverter) }
+): androidx.compose.animation.core.Animatable<Float, AnimationVector1D> {
+    val animatable = remember { androidx.compose.animation.core.Animatable(target) }
     androidx.compose.runtime.LaunchedEffect(target) {
-        animatable.animateTo(target, spec, label = label)
+        animatable.animateTo(target, animationSpec = spec)
     }
     return animatable
 }
@@ -77,7 +83,10 @@ fun AnimatedScale(
     content: @Composable () -> Unit
 ) {
     val animatedScale by animateFloatAsState(targetValue = scale, animationSpec = spec, label = "AnimatedScale")
-    Box(modifier = modifier.graphicsLayer { scaleX = animatedScale; scaleY = animatedScale }, contentAlignment = Alignment.Center, content = content)
+    Box(
+        modifier = modifier.graphicsLayer { scaleX = animatedScale; scaleY = animatedScale },
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 @Composable
@@ -88,7 +97,10 @@ fun AnimatedRotation(
     content: @Composable () -> Unit
 ) {
     val animatedRotation by animateFloatAsState(targetValue = degrees, animationSpec = spec, label = "AnimatedRotation")
-    Box(modifier = modifier.graphicsLayer { rotationZ = animatedRotation }, contentAlignment = Alignment.Center, content = content)
+    Box(
+        modifier = modifier.graphicsLayer { rotationZ = animatedRotation },
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 @Composable
@@ -107,9 +119,8 @@ fun SquashStretch(
                 scaleX = if (animatedIntensity > 0) squash else stretch
                 scaleY = if (animatedIntensity > 0) stretch else squash
             },
-        contentAlignment = Alignment.Center,
-        content = content
-    )
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 @Composable
@@ -128,9 +139,8 @@ fun ScreenShake(
                 translationX = (Math.sin(System.currentTimeMillis() / 16.0) * shakePx).toFloat()
                 translationY = (Math.cos(System.currentTimeMillis() / 16.0) * shakePx * 0.5).toFloat()
             },
-        contentAlignment = Alignment.Center,
-        content = content
-    )
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 @Composable
@@ -272,8 +282,9 @@ fun PulsingGlow(
                     radius = glowRadius,
                     style = Fill
                 )
-            }
-    , contentAlignment = Alignment.Center, content = content)
+            },
+        contentAlignment = Alignment.Center
+    ) { content() }
 }
 
 @Composable
@@ -310,4 +321,17 @@ fun CountdownNumber(
             letterSpacing = -4.sp
         )
     }
+}
+fun DrawScope.drawArcadeText(
+    text: String,
+    color: Color,
+    fontSize: TextUnit,
+    topLeft: Offset
+) {
+    val paint = android.graphics.Paint().apply {
+        this.color = color.toArgb()
+        textSize = fontSize.toPx()
+        isAntiAlias = true
+    }
+    drawContext.canvas.nativeCanvas.drawText(text, topLeft.x, topLeft.y + fontSize.toPx(), paint)
 }

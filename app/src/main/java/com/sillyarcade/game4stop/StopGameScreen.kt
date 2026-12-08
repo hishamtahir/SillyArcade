@@ -1,5 +1,12 @@
 package com.sillyarcade.game4stop
 
+import com.sillyarcade.R
+
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.Spacer
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -7,6 +14,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -19,19 +27,21 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.launchedEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Canvas
+import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
@@ -44,6 +54,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sillyarcade.core.architecture.GameEvent
 import com.sillyarcade.core.architecture.Rating
+import com.sillyarcade.core.architecture.color
+import com.sillyarcade.core.architecture.label
+import com.sillyarcade.core.juice.drawArcadeText
 import com.sillyarcade.core.juice.AnimatedScale
 import com.sillyarcade.core.juice.CountdownNumber
 import com.sillyarcade.core.juice.FloatingScore
@@ -57,11 +70,13 @@ import com.sillyarcade.core.theme.ArcadeColors
 import com.sillyarcade.core.theme.ArcadeShapes
 import com.sillyarcade.core.theme.ArcadeTypography
 import dagger.hilt.android.scopes.ViewModelScoped
-import dagger.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.max
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -79,7 +94,7 @@ fun StopGameScreen(
     val floatingScoreColor = remember { mutableStateOf(Color.White) }
     val density = LocalDensity.current
 
-    launchedEffect(state) {
+    LaunchedEffect(state) {
         if (state.phase == StopPhase.PLAYING) {
             val job = scope.launch {
                 while (viewModel.state.value.phase == StopPhase.PLAYING) {
@@ -92,15 +107,15 @@ fun StopGameScreen(
     }
 
     Box(
-        modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         ScreenShake(
-            modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             intensity = shakeIntensity.value
         ) {
             Column(
-                modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -162,7 +177,7 @@ fun StopGameScreen(
         }
 
         FloatingScore(
-            modifier = androidx.compose.foundation.layout.Modifier.align(Alignment.Center),
+            modifier = Modifier.align(Alignment.Center),
             text = floatingScoreText.value,
             color = floatingScoreColor.value,
             trigger = floatingScoreTrigger.value,
@@ -170,7 +185,7 @@ fun StopGameScreen(
         )
 
         ParticleBurst(
-            modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             trigger = particleTrigger.value,
             color = ArcadeColors.Game4Color,
             particleCount = 15,
@@ -182,7 +197,7 @@ fun StopGameScreen(
 @Composable
 fun TopBarStop(score: Int, round: Int, maxRounds: Int, highScore: Int, onBack: () -> Unit) {
     Row(
-        modifier = androidx.compose.foundation.layout.Modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -190,7 +205,7 @@ fun TopBarStop(score: Int, round: Int, maxRounds: Int, highScore: Int, onBack: (
     ) {
         androidx.compose.material3.IconButton(onClick = onBack) {
             androidx.compose.material3.Icon(
-                painter = androidx.compose.ui.res.painterResource("ic_arrow_back"),
+                painter = painterResource(R.drawable.ic_arrow_back),
                 contentDescription = "Back"
             )
         }
@@ -208,7 +223,7 @@ fun TopBarStop(score: Int, round: Int, maxRounds: Int, highScore: Int, onBack: (
 }
 
 @Composable
-fun MeterArea(
+fun ColumnScope.MeterArea(
     state: StopState,
     scope: CoroutineScope,
     shakeIntensity: androidx.compose.runtime.MutableState<Float>,
@@ -222,14 +237,15 @@ fun MeterArea(
     val meterHeight = 60f
     val targetX = state.targetValue * meterWidth
 
+    val surfaceVariantColor = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
     Box(
-        modifier = androidx.compose.foundation.layout.Modifier
+        modifier = Modifier
             .fillMaxWidth()
             .weight(1f)
             .padding(24.dp),
         contentAlignment = Alignment.Center
     ) {
-        Canvas(modifier = androidx.compose.foundation.layout.Modifier.size(meterWidth.dp, meterHeight.dp)) {
+        Canvas(modifier = Modifier.size(meterWidth.dp, meterHeight.dp)) {
             val width = meterWidth
             val height = meterHeight
             val centerY = height / 2
@@ -237,10 +253,10 @@ fun MeterArea(
 
             // Background track
             drawRoundRect(
-                color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
+                color = surfaceVariantColor,
                 topLeft = Offset(0f, 0f),
                 size = androidx.compose.ui.geometry.Size(width, height),
-                cornerRadius = androidx.compose.ui.graphics.CornerRadius(radius, radius)
+                cornerRadius = CornerRadius(radius, radius)
             )
 
             // Hidden zone
@@ -253,13 +269,15 @@ fun MeterArea(
                     size = androidx.compose.ui.geometry.Size(hiddenRight - hiddenLeft, height)
                 )
                 // Question marks
-                for (x in (hiddenLeft + 20)..(hiddenRight - 20) step 40) {
-                    drawText(
+                var x = hiddenLeft + 20
+                while (x <= hiddenRight - 20) {
+                    drawArcadeText(
                         text = "?",
                         color = Color.White.copy(alpha = 0.7f),
                         fontSize = 24.sp,
                         topLeft = Offset(x - 6, centerY - 12)
                     )
+                    x += 40
                 }
             }
 
@@ -287,11 +305,11 @@ fun MeterArea(
                 state.meterValue > state.targetValue + 0.1f -> Color.Red.copy(alpha = 0.6f)
                 else -> ArcadeColors.AccentLime.copy(alpha = 0.8f)
             }
-            drawRect(
+            drawRoundRect(
                 color = fillColor,
                 topLeft = Offset(2f, 2f),
                 size = androidx.compose.ui.geometry.Size(max(0f, fillWidth - 4), height - 4),
-                cornerRadius = androidx.compose.ui.graphics.CornerRadius(radius - 2, radius - 2)
+                cornerRadius = CornerRadius(radius - 2, radius - 2)
             )
 
             // Moving needle
@@ -324,18 +342,18 @@ fun MeterArea(
 
         // Big tap button
         Surface(
-            modifier = androidx.compose.foundation.layout.Modifier
+            modifier = Modifier
                 .fillMaxWidth()
                 .padding(32.dp)
                 .height(80.dp)
                 .pointerInput(Unit) {
-                    detectTapGestures(onTap = onTap)
+                    detectTapGestures(onTap = { onTap() })
                 },
             shape = ArcadeShapes.pill,
             color = ArcadeColors.Game4Color,
-            border = androidx.compose.ui.graphics.BorderStroke(3f, Color.White.copy(alpha = 0.5f))
+            border = androidx.compose.foundation.BorderStroke(3.dp, Color.White.copy(alpha = 0.5f))
         ) {
-            Text("STOP!", style = ArcadeTypography.headlineMedium.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.TextAlign.Center)
+            Text("STOP!", style = ArcadeTypography.headlineMedium.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
@@ -366,12 +384,12 @@ fun StartOverlayStop(onStart: () -> Unit, scope: CoroutineScope) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         PulsingGlow(
-            modifier = androidx.compose.foundation.layout.Modifier.size(100.dp),
+            modifier = Modifier.size(100.dp),
             color = ArcadeColors.Game4Color,
             periodMs = 1500
         ) {
             Box(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .fillMaxSize()
                     .background(ArcadeColors.Game4Color.copy(alpha = 0.2f), ArcadeShapes.full)
                     .clip(ArcadeShapes.full),
@@ -387,7 +405,7 @@ fun StartOverlayStop(onStart: () -> Unit, scope: CoroutineScope) {
         Text("5 rounds total - aim for PERFECT!", style = ArcadeTypography.labelSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
 
         Surface(
-            modifier = androidx.compose.foundation.layout.Modifier
+            modifier = Modifier
                 .fillMaxWidth()
                 .padding(32.dp)
                 .height(60.dp),
@@ -395,7 +413,7 @@ fun StartOverlayStop(onStart: () -> Unit, scope: CoroutineScope) {
             color = ArcadeColors.Game4Color,
             onClick = onStart
         ) {
-            Text("TAP TO START", style = ArcadeTypography.labelLarge.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.TextAlign.Center)
+            Text("TAP TO START", style = ArcadeTypography.labelLarge.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }
     }
 }
@@ -443,31 +461,31 @@ fun RoundEndScreenStop(
             Text("Best: $highScore", style = ArcadeTypography.titleMedium, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         }
 
-        androidx.compose.foundation.layout.Spacer(modifier = androidx.compose.foundation.layout.height(16.dp))
+        Spacer(modifier = Modifier.height(16.dp))
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .weight(1f)
                     .height(56.dp),
                 shape = ArcadeShapes.pill,
                 color = ArcadeColors.Game4Color,
                 onClick = onRestart
             ) {
-                Text("AGAIN", style = ArcadeTypography.labelLarge.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.TextAlign.Center)
+                Text("AGAIN", style = ArcadeTypography.labelLarge.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
 
             Surface(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .weight(1f)
                     .height(56.dp),
                 shape = ArcadeShapes.pill,
                 color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
                 onClick = onBack
             ) {
-                Text("MENU", style = ArcadeTypography.labelLarge.copy(color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface), textAlign = androidx.compose.ui.text.TextAlign.Center)
+                Text("MENU", style = ArcadeTypography.labelLarge.copy(color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
     }

@@ -1,5 +1,10 @@
 package com.sillyarcade.hub
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.Spacer
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -16,6 +21,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -25,7 +31,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.launchedEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,10 +51,10 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import com.sillyarcade.R
 import com.sillyarcade.core.architecture.Rating
 import com.sillyarcade.core.juice.AnimatedScale
 import com.sillyarcade.core.juice.JuiceAnimations
@@ -70,7 +76,7 @@ import com.sillyarcade.game5fakeout.FakeoutGameScreen
 import com.sillyarcade.game5fakeout.FakeoutViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.scopes.ViewModelScoped
-import dagger.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -119,6 +125,7 @@ fun HubScreen(hubViewModel: HubViewModel) {
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HubContent(
     gameInfos: List<GameInfo>,
@@ -132,31 +139,31 @@ fun HubContent(
     scope: CoroutineScope
 ) {
     Column(
-        modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(16.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         TopAppBar(
-            modifier = androidx.compose.foundation.layout.Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             title = { Text("SILLY ARCADE", style = ArcadeTypography.headlineMedium, color = MaterialTheme.colorScheme.onSurface) },
             actions = {
                 IconButton(onClick = onToggleMuteAudio) {
                     Icon(
-                        painter = if (muteAudio) painterResource("ic_volume_off") else painterResource("ic_volume_up"),
+                        painter = if (muteAudio) painterResource(R.drawable.ic_volume_off) else painterResource(R.drawable.ic_volume_up),
                         contentDescription = "Toggle Audio"
                     )
                 }
-                androidx.compose.foundation.layout.Spacer(modifier = androidx.compose.foundation.layout.padding(end = 8.dp))
+                Spacer(modifier = Modifier.padding(end = 8.dp))
                 IconButton(onClick = onToggleMuteHaptics) {
                     Icon(
-                        painter = if (muteHaptics) painterResource("ic_vibration_off") else painterResource("ic_vibration"),
+                        painter = if (muteHaptics) painterResource(R.drawable.ic_vibration_off) else painterResource(R.drawable.ic_vibration),
                         contentDescription = "Toggle Haptics"
                     )
                 }
-                androidx.compose.foundation.layout.Spacer(modifier = androidx.compose.foundation.layout.padding(end = 8.dp))
+                Spacer(modifier = Modifier.padding(end = 8.dp))
                 IconButton(onClick = onToggleDarkTheme) {
                     Icon(
-                        painter = if (darkTheme) painterResource("ic_dark_mode") else painterResource("ic_light_mode"),
+                        painter = if (darkTheme) painterResource(R.drawable.ic_dark_mode) else painterResource(R.drawable.ic_light_mode),
                         contentDescription = "Toggle Theme"
                     )
                 }
@@ -168,7 +175,7 @@ fun HubContent(
         )
 
         Column(
-            modifier = androidx.compose.foundation.layout.Modifier
+            modifier = Modifier
                 .fillMaxSize()
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -197,38 +204,37 @@ fun GameCard(
     val particleTrigger = remember { mutableStateOf(0) }
 
     Box(
-        modifier = androidx.compose.foundation.layout.Modifier
+        modifier = Modifier
             .fillMaxWidth()
             .height(140.dp)
             .graphicsLayer { scaleX = hoverScale; scaleY = hoverScale }
             .pointerInput(Unit) {
                 detectTapGestures(
                     onPress = { pressed.value = true },
-                    onRelease = { pressed.value = false; onClick() },
-                    onCancel = { pressed.value = false }
+                    onTap = { pressed.value = false; onClick() }
                 )
             }
             .clip(ArcadeShapes.large)
     ) {
         Surface(
-            modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             shape = ArcadeShapes.large,
             color = color.copy(alpha = 0.15f),
-            border = androidx.compose.ui.graphics.BorderStroke(2.dp, color.copy(alpha = 0.5f))
+            border = androidx.compose.foundation.BorderStroke(2.dp, color.copy(alpha = 0.5f))
         ) {
             Row(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .fillMaxSize()
                     .padding(20.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 PulsingGlow(
-                    modifier = androidx.compose.foundation.layout.Modifier.size(70.dp),
+                    modifier = Modifier.size(70.dp),
                     color = color,
                     periodMs = 2000
                 ) {
                     Box(
-                        modifier = androidx.compose.foundation.layout.Modifier
+                        modifier = Modifier
                             .fillMaxSize()
                             .background(color.copy(alpha = 0.2f), ArcadeShapes.full)
                             .clip(ArcadeShapes.full),
@@ -238,19 +244,19 @@ fun GameCard(
                     }
                 }
 
-                androidx.compose.foundation.layout.Spacer(modifier = androidx.compose.foundation.layout.width(16.dp))
+                Spacer(modifier = Modifier.width(16.dp))
 
                 Column(
-                    modifier = androidx.compose.foundation.layout.Modifier
+                    modifier = Modifier
                         .fillMaxWidth()
                         .weight(1f),
                     verticalArrangement = Arrangement.Center,
                     horizontalAlignment = Alignment.Start
                 ) {
                     Text(game.title, style = ArcadeTypography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
-                    androidx.compose.foundation.layout.Spacer(modifier = androidx.compose.foundation.layout.height(4.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Text(game.subtitle, style = ArcadeTypography.bodyMedium, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f), maxLines = 1)
-                    androidx.compose.foundation.layout.Spacer(modifier = androidx.compose.foundation.layout.height(8.dp))
+                    Spacer(modifier = Modifier.height(8.dp))
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -269,9 +275,9 @@ fun GameCard(
                     horizontalAlignment = Alignment.End
                 ) {
                     Text("TAP TO PLAY", style = ArcadeTypography.labelMedium.copy(color = color))
-                    androidx.compose.foundation.layout.Spacer(modifier = androidx.compose.foundation.layout.height(4.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
                     Icon(
-                        painter = painterResource("ic_arrow_forward"),
+                        painter = painterResource(R.drawable.ic_arrow_forward),
                         contentDescription = "Play",
                         tint = color
                     )
@@ -280,7 +286,7 @@ fun GameCard(
         }
 
         ParticleBurst(
-            modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             trigger = particleTrigger.value,
             color = color,
             particleCount = 8,
@@ -289,6 +295,3 @@ fun GameCard(
     }
 }
 
-fun rememberCoroutineScope(): CoroutineScope {
-    return remember { kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Main) }
-}

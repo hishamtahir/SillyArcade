@@ -12,6 +12,7 @@ import com.sillyarcade.core.haptics.HapticPattern
 import com.sillyarcade.core.haptics.HapticsManager
 import com.sillyarcade.core.persistence.GameStatsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
@@ -83,14 +84,13 @@ class StackViewModel @Inject constructor(
     private val hapticsManager: HapticsManager
 ) : BaseViewModel(), com.sillyarcade.core.architecture.GameViewModel<StackState> {
 
-    override val state = MutableStateFlow(StackState()).stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(), StackState()
-    )
+    override val state = MutableStateFlow(StackState())
 
     private var gameLoopJob: kotlinx.coroutines.Job? = null
     private val random = java.util.Random()
     private val BLOCK_COLORS = listOf(
-        0xFF00F5FF, 0xFF00E676, 0xFFFFFF00, 0xFFFF9F00, 0xFFFF1744, 0xFFBC13FE, 0xFFFF006E
+        0xFF00F5FF.toInt(), 0xFF00E676.toInt(), 0xFFFFFF00.toInt(), 0xFFFF9F00.toInt(),
+        0xFFFF1744.toInt(), 0xFFBC13FE.toInt(), 0xFFFF006E.toInt()
     )
     private var blockIdCounter = 0
 
@@ -226,8 +226,8 @@ class StackViewModel @Inject constructor(
         }
 
         // Update base wobble
-        val totalWeight = newBlocks.filter { it.isPlaced }.sumOf { it.width * it.height }
-        val torque = newBlocks.filter { it.isPlaced }.sumOf { (it.x - currentState.baseX) * it.width * it.height }
+        val totalWeight = newBlocks.filter { it.isPlaced }.sumOf { (it.width * it.height).toDouble() }.toFloat()
+        val torque = newBlocks.filter { it.isPlaced }.sumOf { ((it.x - currentState.baseX) * it.width * it.height).toDouble() }.toFloat()
         val targetRotation = (torque / max(1f, totalWeight)) * 0.001f
         baseVr += (targetRotation - baseRotation) * 3f * dt - baseVr * 2f * dt
         baseRotation += baseVr * dt

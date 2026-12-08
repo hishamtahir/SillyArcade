@@ -12,11 +12,13 @@ import com.sillyarcade.core.haptics.HapticPattern
 import com.sillyarcade.core.haptics.HapticsManager
 import com.sillyarcade.core.persistence.GameStatsRepository
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.delay
 import javax.inject.Inject
+import kotlin.math.abs
 import kotlin.math.min
 import kotlin.math.max
 
@@ -56,9 +58,7 @@ class PanicViewModel @Inject constructor(
     private val hapticsManager: HapticsManager
 ) : BaseViewModel(), com.sillyarcade.core.architecture.GameViewModel<PanicState> {
 
-    override val state = MutableStateFlow(PanicState()).stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(), PanicState()
-    )
+    override val state = MutableStateFlow(PanicState())
 
     private var gameStartTime = 0L
     private var lastWindowEnd = 0L
@@ -189,7 +189,7 @@ class PanicViewModel @Inject constructor(
         val precision = 1f - (deviation.toFloat() / windowHalfDuration).coerceIn(0f, 1f)
         val basePoints = 100
         val bonusPoints = (precision * 200).toInt()
-        val speedBonus = max(0, (1f - (currentState.timeRemainingMs.toFloat() / ROUND_DURATION_MS)) * 100).toInt()
+        val speedBonus = max(0f, (1f - (currentState.timeRemainingMs.toFloat() / ROUND_DURATION_MS.toFloat())) * 100f).toInt()
         val pointsEarned = basePoints + bonusPoints + speedBonus
 
         soundManager.play(SoundId.SUCCESS)
@@ -239,7 +239,7 @@ class PanicViewModel @Inject constructor(
 
         val minDelay = 500L
         val maxDelay = min(2000L, timeRemaining / 3)
-        val delay = if (maxDelay > minDelay) random.nextLong(minDelay, maxDelay) else minDelay
+        val delay = if (maxDelay > minDelay) minDelay + (random.nextDouble() * (maxDelay - minDelay)).toLong() else minDelay
 
         val isFakeout = random.nextFloat() < FAKEOUT_CHANCE
         val windowDuration = (WINDOW_BASE_DURATION * (0.7 + random.nextFloat() * 0.6)).toLong()

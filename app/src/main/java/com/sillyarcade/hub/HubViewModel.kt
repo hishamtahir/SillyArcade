@@ -9,6 +9,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class GameInfo(
@@ -47,11 +48,11 @@ class HubViewModel @Inject constructor(
     private fun loadData() {
         viewModelScope.launch {
             val games = listOf(
-                GameInfo("panic", "Panic Button", "Don't Blink!", "🎯", 0xFFFF006E),
-                GameInfo("stack", "Wobbly Stack", "Balance the Chaos", "🏗️", 0xFF00F5FF),
-                GameInfo("frenzy", "Tap Frenzy", "Fast Fingers Win", "⚡", 0xFFCCFF00),
-                GameInfo("stop", "Stop At Zero", "Perfect Timing", "🎯", 0xFFFF9F00),
-                GameInfo("fakeout", "Fakeout Reflex", "Trust Nothing", "🎭", 0xFFBC13FE)
+                GameInfo("panic", "Panic Button", "Don't Blink!", "🎯", 0xFFFF006E.toInt()),
+                GameInfo("stack", "Wobbly Stack", "Balance the Chaos", "🏗️", 0xFF00F5FF.toInt()),
+                GameInfo("frenzy", "Tap Frenzy", "Fast Fingers Win", "⚡", 0xFFCCFF00.toInt()),
+                GameInfo("stop", "Stop At Zero", "Perfect Timing", "🎯", 0xFFFF9F00.toInt()),
+                GameInfo("fakeout", "Fakeout Reflex", "Trust Nothing", "🎭", 0xFFBC13FE.toInt())
             )
 
             val updatedGames = games.map { game ->

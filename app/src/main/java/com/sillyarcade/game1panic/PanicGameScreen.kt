@@ -1,5 +1,13 @@
 package com.sillyarcade.game1panic
 
+import com.sillyarcade.R
+
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
+import androidx.compose.foundation.layout.Spacer
+
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -20,19 +28,20 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.launchedEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.graphics.Canvas
+import androidx.compose.foundation.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
@@ -44,9 +53,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.navigation.compose.NavController
+import androidx.navigation.NavController
 import com.sillyarcade.core.architecture.GameEvent
 import com.sillyarcade.core.architecture.Rating
+import com.sillyarcade.core.architecture.color
+import com.sillyarcade.core.architecture.label
 import com.sillyarcade.core.juice.AnimatedScale
 import com.sillyarcade.core.juice.CountdownNumber
 import com.sillyarcade.core.juice.FloatingScore
@@ -60,7 +71,7 @@ import com.sillyarcade.core.theme.ArcadeColors
 import com.sillyarcade.core.theme.ArcadeShapes
 import com.sillyarcade.core.theme.ArcadeTypography
 import dagger.hilt.android.scopes.ViewModelScoped
-import dagger.hilt.navigation.compose.hiltViewModel
+import androidx.hilt.navigation.compose.hiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -81,7 +92,7 @@ fun PanicGameScreen(
     val floatingScoreText = remember { mutableStateOf("") }
     val floatingScoreColor = remember { mutableStateOf(Color.White) }
 
-    launchedEffect(state) {
+    LaunchedEffect(state) {
         if (state.phase == com.sillyarcade.game1panic.PanicPhase.PLAYING) {
             val job = scope.launch {
                 while (viewModel.state.value.phase == com.sillyarcade.game1panic.PanicPhase.PLAYING) {
@@ -94,15 +105,15 @@ fun PanicGameScreen(
     }
 
     Box(
-        modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         contentAlignment = Alignment.Center
     ) {
         ScreenShake(
-            modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             intensity = shakeIntensity.value
         ) {
             Column(
-                modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize(),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
@@ -136,7 +147,7 @@ fun PanicGameScreen(
                             onTap = { viewModel.onEvent(GameEvent.Tap(0f, 0f)) }
                         )
                     }
-                    com.sillyarcade.game1panic.PanicPhase.ROUND_END -> {
+                    com.sillyarcade.game1panic.PanicPhase.ROUND_END, com.sillyarcade.game1panic.PanicPhase.GAME_OVER -> {
                         RoundEndScreen(
                             score = state.score,
                             rating = Rating.values().first { it.label() == getRatingLabel(state.score) },
@@ -152,7 +163,7 @@ fun PanicGameScreen(
         }
 
         FloatingScore(
-            modifier = androidx.compose.foundation.layout.Modifier.align(Alignment.Center),
+            modifier = Modifier.align(Alignment.Center),
             text = floatingScoreText.value,
             color = floatingScoreColor.value,
             trigger = floatingScoreTrigger.value,
@@ -160,7 +171,7 @@ fun PanicGameScreen(
         )
 
         ParticleBurst(
-            modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize(),
             trigger = particleTrigger.value,
             color = ArcadeColors.Game1Color,
             particleCount = 15,
@@ -177,7 +188,7 @@ fun TopBar(
     onBack: () -> Unit
 ) {
     Row(
-        modifier = androidx.compose.foundation.layout.Modifier
+        modifier = Modifier
             .fillMaxWidth()
             .padding(16.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -185,7 +196,7 @@ fun TopBar(
     ) {
         androidx.compose.material3.IconButton(onClick = onBack) {
             androidx.compose.material3.Icon(
-                painter = androidx.compose.ui.res.painterResource("ic_arrow_back"),
+                painter = painterResource(R.drawable.ic_arrow_back),
                 contentDescription = "Back"
             )
         }
@@ -205,7 +216,7 @@ fun TopBar(
 @Composable
 fun StartPrompt(onStart: () -> Unit, scope: CoroutineScope) {
     val pulse = remember { mutableStateOf(0f) }
-    launchedEffect(Unit) {
+    LaunchedEffect(Unit) {
         while (true) {
             delay(800)
             pulse.value = 1f
@@ -220,12 +231,12 @@ fun StartPrompt(onStart: () -> Unit, scope: CoroutineScope) {
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         PulsingGlow(
-            modifier = androidx.compose.foundation.layout.Modifier.size(120.dp),
+            modifier = Modifier.size(120.dp),
             color = ArcadeColors.Game1Color,
             periodMs = 1500
         ) {
             Box(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .fillMaxSize()
                     .background(ArcadeColors.Game1Color.copy(alpha = 0.2f), ArcadeShapes.full)
                     .clip(ArcadeShapes.full),
@@ -244,7 +255,7 @@ fun StartPrompt(onStart: () -> Unit, scope: CoroutineScope) {
             spec = JuiceAnimations.Snappy
         ) {
             Surface(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .fillMaxWidth()
                     .padding(32.dp)
                     .height(60.dp),
@@ -252,7 +263,7 @@ fun StartPrompt(onStart: () -> Unit, scope: CoroutineScope) {
                 color = ArcadeColors.Game1Color,
                 onClick = onStart
             ) {
-                Text("TAP TO START", style = ArcadeTypography.labelLarge.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.TextAlign.Center)
+                Text("TAP TO START", style = ArcadeTypography.labelLarge.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
     }
@@ -271,23 +282,23 @@ fun PanicButtonArea(
 ) {
     val buttonScale by animateFloatAsState(
         targetValue = when (state.buttonState) {
-            PanicViewModel.ButtonState.ARMED -> 1.15f
-            PanicViewModel.ButtonState.FAKEOUT -> 0.9f
-            PanicViewModel.ButtonState.COOLDOWN -> 0.95f
+            ButtonState.ARMED -> 1.15f
+            ButtonState.FAKEOUT -> 0.9f
+            ButtonState.COOLDOWN -> 0.95f
             else -> 1f
         },
         animationSpec = JuiceAnimations.Snappy
     )
 
     val buttonRotation by animateFloatAsState(
-        targetValue = if (state.buttonState == PanicViewModel.ButtonState.FAKEOUT) 5f * (System.currentTimeMillis() % 200 / 100f - 1f) else 0f,
+        targetValue = if (state.buttonState == ButtonState.FAKEOUT) 5f * (System.currentTimeMillis() % 200 / 100f - 1f) else 0f,
         animationSpec = tween(50)
     )
 
     val glowAlpha by animateFloatAsState(
         targetValue = when (state.buttonState) {
-            PanicViewModel.ButtonState.ARMED -> 1f
-            PanicViewModel.ButtonState.FAKEOUT -> 0.5f
+            ButtonState.ARMED -> 1f
+            ButtonState.FAKEOUT -> 0.5f
             else -> 0f
         },
         animationSpec = tween(100)
@@ -307,25 +318,25 @@ fun PanicButtonArea(
     ) {
         Text(
             text = when (state.buttonState) {
-                PanicViewModel.ButtonState.ARMED -> "TAP NOW! ✨"
-                PanicViewModel.ButtonState.FAKEOUT -> "FAKEOUT! ⚠️"
-                PanicViewModel.ButtonState.COOLDOWN -> "Wait for it..."
+                ButtonState.ARMED -> "TAP NOW! ✨"
+                ButtonState.FAKEOUT -> "FAKEOUT! ⚠️"
+                ButtonState.COOLDOWN -> "Wait for it..."
                 else -> "Watch the button..."
             },
             style = ArcadeTypography.headlineSmall.copy(color = when (state.buttonState) {
-                PanicViewModel.ButtonState.ARMED -> ArcadeColors.Game1Color
-                PanicViewModel.ButtonState.FAKEOUT -> Color.Red
+                ButtonState.ARMED -> ArcadeColors.Game1Color
+                ButtonState.FAKEOUT -> Color.Red
                 else -> androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f)
             })
         )
 
         Box(
-            modifier = androidx.compose.foundation.layout.Modifier.size(200.dp),
+            modifier = Modifier.size(200.dp),
             contentAlignment = Alignment.Center
         ) {
             // Outer glow
             Box(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .size(220.dp)
                     .graphicsLayer {
                         scaleX = buttonScale
@@ -346,7 +357,7 @@ fun PanicButtonArea(
 
             // Main button
             Surface(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .size(180.dp)
                     .graphicsLayer {
                         scaleX = buttonScale
@@ -354,33 +365,33 @@ fun PanicButtonArea(
                         rotationZ = buttonRotation
                     }
                     .pointerInput(Unit) {
-                        detectTapGestures(onTap = onTap)
+                        detectTapGestures(onTap = { onTap() })
                     },
                 shape = ArcadeShapes.full,
                 color = when (state.buttonState) {
-                    PanicViewModel.ButtonState.ARMED -> ArcadeColors.Game1Color
-                    PanicViewModel.ButtonState.FAKEOUT -> Color.Red.copy(alpha = 0.8f)
-                    PanicViewModel.ButtonState.COOLDOWN -> androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
+                    ButtonState.ARMED -> ArcadeColors.Game1Color
+                    ButtonState.FAKEOUT -> Color.Red.copy(alpha = 0.8f)
+                    ButtonState.COOLDOWN -> androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant
                     else -> androidx.compose.material3.MaterialTheme.colorScheme.surface
                 },
-                border = androidx.compose.ui.graphics.BorderStroke(
+                border = androidx.compose.foundation.BorderStroke(
                     4.dp,
                     when (state.buttonState) {
-                        PanicViewModel.ButtonState.ARMED -> ArcadeColors.Game1Color
-                        PanicViewModel.ButtonState.FAKEOUT -> Color.Red
+                        ButtonState.ARMED -> ArcadeColors.Game1Color
+                        ButtonState.FAKEOUT -> Color.Red
                         else -> androidx.compose.material3.MaterialTheme.colorScheme.outline
                     }
                 )
             ) {
                 Box(
-                    modifier = androidx.compose.foundation.layout.Modifier.fillMaxSize(),
+                    modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
                         text = when (state.buttonState) {
-                            PanicViewModel.ButtonState.ARMED -> "💥"
-                            PanicViewModel.ButtonState.FAKEOUT -> "💀"
-                            PanicViewModel.ButtonState.COOLDOWN -> "⏳"
+                            ButtonState.ARMED -> "💥"
+                            ButtonState.FAKEOUT -> "💀"
+                            ButtonState.COOLDOWN -> "⏳"
                             else -> "👁️"
                         },
                         fontSize = 64.sp
@@ -389,9 +400,9 @@ fun PanicButtonArea(
             }
 
             // Progress ring
-            if (state.targetWindow != null && state.buttonState != PanicViewModel.ButtonState.COOLDOWN) {
+            if (state.targetWindow != null && state.buttonState != ButtonState.COOLDOWN) {
                 Canvas(
-                    modifier = androidx.compose.foundation.layout.Modifier
+                    modifier = Modifier
                         .size(240.dp)
                         .graphicsLayer {
                             scaleX = buttonScale
@@ -430,7 +441,7 @@ fun RoundEndScreen(
     scope: CoroutineScope
 ) {
     val showContent = remember { mutableStateOf(false) }
-    launchedEffect(Unit) {
+    LaunchedEffect(Unit) {
         delay(300)
         showContent.value = true
     }
@@ -459,31 +470,31 @@ fun RoundEndScreen(
             Text("Best: $highScore", style = ArcadeTypography.titleMedium, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
         }
 
-        androidx.compose.foundation.layout.Spacer(modifier = androidx.compose.foundation.layout.height(24.dp))
+        Spacer(modifier = Modifier.height(24.dp))
 
         Row(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             Surface(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .weight(1f)
                     .height(56.dp),
                 shape = ArcadeShapes.pill,
                 color = ArcadeColors.Game1Color,
                 onClick = onRestart
             ) {
-                Text("AGAIN", style = ArcadeTypography.labelLarge.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.TextAlign.Center)
+                Text("AGAIN", style = ArcadeTypography.labelLarge.copy(color = ArcadeColors.OnPrimary), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
 
             Surface(
-                modifier = androidx.compose.foundation.layout.Modifier
+                modifier = Modifier
                     .weight(1f)
                     .height(56.dp),
                 shape = ArcadeShapes.pill,
                 color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
                 onClick = onBack
             ) {
-                Text("MENU", style = ArcadeTypography.labelLarge.copy(color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface), textAlign = androidx.compose.ui.text.TextAlign.Center)
+                Text("MENU", style = ArcadeTypography.labelLarge.copy(color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
     }
